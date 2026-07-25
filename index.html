@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별자리 운세</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at top, #2a2a5e 0%, #12122b 55%, #0a0a1a 100%);
+    color: #f0f0ff;
+    padding: 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 32px 28px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  h1 {
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .subtitle {
+    text-align: center;
+    color: #a0a0d0;
+    font-size: 14px;
+    margin-bottom: 26px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: #c0c0e0;
+    margin-bottom: 8px;
+  }
+  input[type="date"] {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.25);
+    color: #fff;
+    font-size: 16px;
+    color-scheme: dark;
+  }
+  button {
+    width: 100%;
+    margin-top: 18px;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7b5cff, #b06bff);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button:hover { opacity: 0.92; }
+  button:active { transform: scale(0.98); }
+  .result {
+    margin-top: 26px;
+    text-align: center;
+    display: none;
+    animation: fade 0.5s ease;
+  }
+  .result.show { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px);} to {opacity:1; transform: none;} }
+  .sign-icon { font-size: 58px; line-height: 1; }
+  .sign-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 10px 0 2px;
+  }
+  .sign-range {
+    font-size: 13px;
+    color: #a0a0d0;
+  }
+  .sign-element {
+    font-size: 12px;
+    color: #8a8ac0;
+    margin-top: 4px;
+  }
+  .sign-desc {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: #e0e0f5;
+    background: rgba(0,0,0,0.2);
+    border-radius: 14px;
+    padding: 16px 18px;
+    text-align: left;
+    margin-top: 16px;
+  }
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+  .trait {
+    font-size: 12px;
+    background: rgba(123,92,255,0.25);
+    border: 1px solid rgba(123,92,255,0.4);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .detail-block {
+    margin-top: 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .detail-row {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 13px 16px;
+  }
+  .detail-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #b8a0ff;
+    margin-bottom: 5px;
+  }
+  .detail-text {
+    display: block;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #dcdcf0;
+  }
+  .detail-text b { color: #fff; }
+  .stars-block {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .stars-title {
+    font-size: 13px;
+    color: #b8a0ff;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .stars-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .stars-note {
+    font-size: 11px;
+    color: #7a7aa8;
+    margin-top: 12px;
+  }
+  .star {
+    font-size: 13px;
+    background: linear-gradient(135deg, rgba(123,92,255,0.2), rgba(176,107,255,0.2));
+    border: 1px solid rgba(176,107,255,0.35);
+    padding: 7px 14px;
+    border-radius: 10px;
+    color: #f0e8ff;
+  }
+  .error { color: #ff8a8a; font-size: 14px; margin-top: 12px; text-align: center; display: none; }
+  .error.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>✨ 별자리 운세</h1>
+    <p class="subtitle">생년월일을 입력하면 당신의 별자리를 알려드려요</p>
+
+    <label for="birth">생년월일</label>
+    <input type="date" id="birth" min="1900-01-01" max="2026-12-31">
+    <button id="btn">운세 보기</button>
+    <p class="error" id="error">날짜를 선택해 주세요.</p>
+
+    <div class="result" id="result">
+      <div class="sign-icon" id="icon"></div>
+      <div class="sign-name" id="name"></div>
+      <div class="sign-range" id="range"></div>
+      <div class="sign-element" id="element"></div>
+      <div class="traits" id="traits"></div>
+      <div class="sign-desc" id="desc"></div>
+
+      <div class="detail-block">
+        <div class="detail-row"><span class="detail-label">💕 연애운</span><span class="detail-text" id="love"></span></div>
+        <div class="detail-row"><span class="detail-label">💼 직업·재물운</span><span class="detail-text" id="work"></span></div>
+        <div class="detail-row"><span class="detail-label">🍀 행운</span><span class="detail-text" id="lucky"></span></div>
+      </div>
+
+      <div class="stars-block">
+        <div class="stars-title">⭐ 같은 별자리 스타</div>
+        <div class="stars-list" id="stars"></div>
+        <p class="stars-note">공개된 생일 정보 기준이며, 실제와 다를 수 있어요.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const SIGNS = [
+    { name: "물병자리", icon: "🏺", from: [1,20], to: [2,18], range: "1.20 ~ 2.18",
+      element: "공기 · 수호성 천왕성",
+      traits: ["독창적","자유로움","박애","이성적"],
+      desc: "틀에 얽매이는 걸 가장 싫어하는 자유로운 영혼이에요. 남들이 미처 보지 못한 각도로 세상을 바라보는 아이디어 뱅크죠. 겉으론 쿨하고 이성적이지만, 마음속엔 세상을 더 좋게 만들고 싶은 따뜻한 이상이 자리 잡고 있어요. 다만 감정 표현이 서툴러 가까운 사람에게 오해를 사기도 하니, 가끔은 속마음을 솔직하게 꺼내 보이는 연습이 관계를 훨씬 깊게 만들어 줍니다.",
+      love: "친구처럼 편안한 관계에서 사랑이 싹터요. 구속하지 않는 상대에게 깊이 끌립니다.",
+      work: "창의력과 기획력이 무기. 반복 업무보다 새로운 판을 짜는 일에서 빛나요.",
+      lucky: "행운의 색 <b>블루</b> · 행운의 숫자 <b>4, 22</b>",
+      stars: ["로제 (2.11)", "김수현 (2.16)", "박보영 (2.12)", "제이홉·BTS (2.18)"] },
+    { name: "물고기자리", icon: "🐟", from: [2,19], to: [3,20], range: "2.19 ~ 3.20",
+      element: "물 · 수호성 해왕성",
+      traits: ["감성적","공감","예술적","헌신"],
+      desc: "풍부한 감수성과 공감 능력으로 주변 사람의 마음을 자기 일처럼 느끼는 다정한 별자리예요. 예술적 감각과 상상력이 뛰어나 음악, 그림, 글 같은 창작 분야에서 특히 재능을 발휘하죠. 남을 먼저 챙기는 헌신적인 성향 탓에 정작 자기 마음은 뒷전이 되기 쉬워요. 현실과 이상 사이에서 흔들릴 때가 있으니, 감정에 휩쓸리기보다 한 발 물러서 바라보는 여유를 챙기면 훨씬 단단해집니다.",
+      love: "로맨틱하고 헌신적인 연애파. 상대의 감정을 섬세하게 읽어내는 능력이 탁월해요.",
+      work: "감성과 직관이 필요한 창작·상담 분야에 강해요. 냉정한 판단이 필요할 땐 조력자를 두세요.",
+      lucky: "행운의 색 <b>씨그린</b> · 행운의 숫자 <b>7, 16</b>",
+      stars: ["태연·소녀시대 (3.9)", "슈가·BTS (3.9)", "하정우 (3.11)", "박지성 (2.25)"] },
+    { name: "양자리", icon: "🐏", from: [3,21], to: [4,19], range: "3.21 ~ 4.19",
+      element: "불 · 수호성 화성",
+      traits: ["열정적","도전","리더십","솔직함"],
+      desc: "12별자리 중 가장 먼저 나서는, 불타는 추진력의 개척자예요. 하고 싶은 일이 생기면 망설임 없이 뛰어드는 행동력이 최고의 무기죠. 순수하고 솔직해서 마음에 담아두는 법이 없고, 리더로서 사람들을 이끄는 힘도 타고났어요. 다만 성격이 급하고 감정이 앞설 때가 있어, 시작한 일을 끝까지 마무리하는 인내를 더하면 그 열정이 진짜 결실로 이어집니다.",
+      love: "직진 스타일! 마음에 들면 먼저 다가가는 적극적인 연애를 해요. 밀당은 체질에 안 맞아요.",
+      work: "새로운 프로젝트의 스타트를 끊는 데 최고. 추진력으로 조직에 활기를 불어넣어요.",
+      lucky: "행운의 색 <b>레드</b> · 행운의 숫자 <b>1, 9</b>",
+      stars: ["차은우 (3.30)", "김태희 (3.29)", "리사·블랙핑크 (3.27)", "카리나·에스파 (4.11)"] },
+    { name: "황소자리", icon: "🐂", from: [4,20], to: [5,20], range: "4.20 ~ 5.20",
+      element: "흙 · 수호성 금성",
+      traits: ["안정적","끈기","현실적","미적감각"],
+      desc: "한번 정한 목표는 뚝심 있게 밀고 나가는 끈기의 별자리예요. 화려함보다 안정과 실속을 추구하며, 돈과 자산을 관리하는 현실 감각이 뛰어나죠. 금성의 지배를 받아 아름다운 것, 맛있는 것, 편안한 것을 사랑하는 풍부한 감각파이기도 해요. 다만 변화를 낯설어하고 고집이 셀 때가 있으니, 가끔은 새로운 방식에 마음을 열어두면 더 넓은 기회가 찾아옵니다.",
+      love: "천천히 깊게 스며드는 스타일. 한번 마음을 열면 오래도록 변치 않는 진국이에요.",
+      work: "꾸준함과 책임감으로 신뢰를 쌓아요. 재무·실무 분야에서 특히 인정받습니다.",
+      lucky: "행운의 색 <b>그린</b> · 행운의 숫자 <b>6, 15</b>",
+      stars: ["아이유 (5.16)", "이효리 (5.10)", "태양·빅뱅 (5.18)", "박재범 (4.25)"] },
+    { name: "쌍둥이자리", icon: "👯", from: [5,21], to: [6,21], range: "5.21 ~ 6.21",
+      element: "공기 · 수호성 수성",
+      traits: ["재치","소통","호기심","다재다능"],
+      desc: "재치 있는 말솜씨와 넘치는 호기심으로 어디서든 분위기를 살리는 소통의 달인이에요. 머리 회전이 빠르고 트렌드에 민감해 새로운 정보와 사람을 만나는 걸 즐기죠. 다재다능해서 여러 분야에 두루 재능을 보이지만, 관심이 쉽게 옮겨가 한 가지에 오래 집중하기 어려울 때도 있어요. 흩어진 에너지를 하나로 모으면 누구보다 빠르게 원하는 걸 이뤄낼 수 있는 스타일입니다.",
+      love: "대화가 잘 통하는 사람에게 반해요. 지루함을 싫어해 늘 신선한 자극을 주고받는 연애를 원해요.",
+      work: "커뮤니케이션·마케팅·기획 등 순발력이 필요한 분야에 탁월. 멀티태스킹의 귀재예요.",
+      lucky: "행운의 색 <b>옐로우</b> · 행운의 숫자 <b>5, 14</b>",
+      stars: ["박보검 (6.16)", "임영웅 (6.16)", "강호동 (6.11)", "다현·트와이스 (5.28)"] },
+    { name: "게자리", icon: "🦀", from: [6,22], to: [7,22], range: "6.22 ~ 7.22",
+      element: "물 · 수호성 달",
+      traits: ["다정함","보호본능","직관","가정적"],
+      desc: "가족과 소중한 사람을 지키려는 보호 본능이 강한, 정 많은 별자리예요. 달의 지배를 받아 감정이 섬세하고 직관이 뛰어나 분위기를 빠르게 읽어내죠. 겉은 단단한 껍데기처럼 보여도 속은 한없이 여리고 따뜻해요. 상처를 잘 받고 오래 기억하는 편이라, 마음의 문을 여닫는 데 신중해요. 신뢰하는 사람에게는 그 무엇보다 든든한 울타리가 되어 주는 사람입니다.",
+      love: "안정감과 진심을 중요하게 여겨요. 상대를 세심하게 챙기며 가정적인 사랑을 꿈꿔요.",
+      work: "팀을 보듬는 분위기 메이커. 사람을 돌보고 케어하는 분야에서 진가를 발휘해요.",
+      lucky: "행운의 색 <b>실버</b> · 행운의 숫자 <b>2, 11</b>",
+      stars: ["손흥민 (7.8)", "이병헌 (7.12)", "공유 (7.10)", "이민호 (6.22)"] },
+    { name: "사자자리", icon: "🦁", from: [7,23], to: [8,22], range: "7.23 ~ 8.22",
+      element: "불 · 수호성 태양",
+      traits: ["당당함","카리스마","관대함","자존심"],
+      desc: "타고난 존재감과 카리스마로 어디서든 주인공이 되는 별자리예요. 태양의 지배를 받아 밝고 따뜻하며, 사람들을 끌어당기는 매력이 넘치죠. 자존심이 강하지만 그만큼 책임감도 크고, 자기 사람에게는 아낌없이 베푸는 든든한 리더예요. 인정받고 싶은 욕구가 크기에, 칭찬에 약하고 무시당하는 걸 못 견뎌요. 그 당당함에 겸손을 더하면 진짜 존경받는 리더로 성장합니다.",
+      love: "화려하고 로맨틱한 사랑을 즐겨요. 상대에게 최고로 대접받고, 또 최고로 대접해 주고 싶어 해요.",
+      work: "무대의 중심에서 빛나는 타입. 리더십과 표현력이 필요한 자리에서 실력을 발휘해요.",
+      lucky: "행운의 색 <b>골드</b> · 행운의 숫자 <b>3, 19</b>",
+      stars: ["지드래곤 (8.18)", "유재석 (8.14)", "화사·마마무 (7.23)", "황민현 (8.9)"] },
+    { name: "처녀자리", icon: "🌾", from: [8,23], to: [9,22], range: "8.23 ~ 9.22",
+      element: "흙 · 수호성 수성",
+      traits: ["꼼꼼함","분석력","성실","완벽주의"],
+      desc: "세심한 관찰력과 분석력으로 작은 디테일도 놓치지 않는 완벽주의 별자리예요. 맡은 일은 빈틈없이 처리하는 성실함으로 어디서든 신뢰를 얻죠. 남을 돕는 데서 보람을 느끼는 헌신적인 면도 있어요. 다만 스스로에게, 또 타인에게 기준이 높아 스트레스를 받기 쉬워요. 완벽하지 않아도 괜찮다는 걸 받아들이면 마음이 한결 편해지고 관계도 더 부드러워집니다.",
+      love: "신중하게 상대를 관찰한 뒤 마음을 열어요. 티 나지 않게 세심히 챙겨주는 츤데레 스타일.",
+      work: "정확성과 꼼꼼함이 요구되는 분석·관리·편집 분야에서 최고의 실력을 보여요.",
+      lucky: "행운의 색 <b>베이지</b> · 행운의 숫자 <b>5, 23</b>",
+      stars: ["정국·BTS (9.1)", "김연아 (9.5)", "송중기 (9.19)", "백종원 (9.4)"] },
+    { name: "천칭자리", icon: "⚖️", from: [9,23], to: [10,23], range: "9.23 ~ 10.23",
+      element: "공기 · 수호성 금성",
+      traits: ["균형","사교적","공정함","심미안"],
+      desc: "조화와 균형을 최고의 가치로 여기는 세련된 별자리예요. 금성의 지배를 받아 미적 감각이 뛰어나고, 사람들 사이에서 자연스럽게 중재자 역할을 하죠. 예의 바르고 사교적이라 어디서든 두루 사랑받아요. 다만 모두를 만족시키려다 정작 자기 결정을 미루거나 우유부단해질 때가 있어요. 남의 눈치보다 내 마음이 원하는 걸 먼저 챙기는 연습이 필요합니다.",
+      love: "매너 있고 로맨틱한 연애파. 함께 있을 때 편안하고 아름다운 관계를 추구해요.",
+      work: "협상·디자인·대인관계가 중요한 분야에서 빛나요. 갈등을 조율하는 감각이 탁월합니다.",
+      lucky: "행운의 색 <b>핑크</b> · 행운의 숫자 <b>6, 24</b>",
+      stars: ["지민·BTS (10.13)", "수지 (10.10)", "현빈 (9.25)", "키·샤이니 (9.23)"] },
+    { name: "전갈자리", icon: "🦂", from: [10,24], to: [11,22], range: "10.24 ~ 11.22",
+      element: "물 · 수호성 명왕성",
+      traits: ["집중력","열정","통찰","의리"],
+      desc: "겉은 차분해 보여도 속엔 강렬한 열정을 품은 카리스마 별자리예요. 한번 목표를 정하면 끝까지 파고드는 집중력과 사람의 본심을 꿰뚫는 날카로운 통찰력을 지녔죠. 감정의 깊이가 남달라 사랑도 의리도 강렬하게 표현해요. 다만 마음의 상처를 오래 담아두고 소유욕이 강할 때가 있어요. 신뢰를 쌓기까진 시간이 걸리지만, 한번 내 편이 된 사람에겐 끝까지 의리를 지키는 진국입니다.",
+      love: "깊고 강렬한 사랑을 해요. 한번 마음을 주면 온 힘을 다하는 올인 스타일.",
+      work: "몰입과 분석이 필요한 연구·수사·전략 분야에서 압도적인 성과를 냅니다.",
+      lucky: "행운의 색 <b>버건디</b> · 행운의 숫자 <b>8, 27</b>",
+      stars: ["전지현 (10.30)", "송혜교 (11.22)", "한소희 (11.18)", "모모·트와이스 (11.9)"] },
+    { name: "사수자리", icon: "🏹", from: [11,23], to: [12,21], range: "11.23 ~ 12.21",
+      element: "불 · 수호성 목성",
+      traits: ["낙천적","모험","자유","솔직함"],
+      desc: "넓은 세상을 향한 호기심과 낙천적인 에너지가 넘치는 모험가 별자리예요. 목성의 지배를 받아 스케일이 크고, 새로운 배움과 여행에서 살아있음을 느끼죠. 솔직하고 유쾌해서 함께 있으면 기분이 밝아지는 매력의 소유자예요. 다만 자유를 워낙 사랑해 구속을 답답해하고, 말이 앞서 즉흥적일 때가 있어요. 그 넘치는 에너지에 꾸준함을 더하면 꿈을 현실로 만드는 힘이 배가됩니다.",
+      love: "구속 없는 자유로운 연애를 원해요. 함께 성장하고 모험을 나눌 수 있는 상대에게 끌려요.",
+      work: "글로벌·교육·여행처럼 확장성이 있는 분야에 강해요. 큰 그림을 그리는 데 능숙합니다.",
+      lucky: "행운의 색 <b>퍼플</b> · 행운의 숫자 <b>3, 21</b>",
+      stars: ["진·BTS (12.4)", "박서준 (12.16)", "이정재 (12.15)", "박효신 (12.1)"] },
+    { name: "염소자리", icon: "🐐", from: [12,22], to: [1,19], range: "12.22 ~ 1.19",
+      element: "흙 · 수호성 토성",
+      traits: ["책임감","야망","인내","현실적"],
+      desc: "묵직한 목표를 향해 한 걸음씩 착실히 오르는 노력형 별자리예요. 토성의 지배를 받아 책임감이 강하고, 시간이 걸려도 끝내 정상에 도달하는 인내심의 소유자죠. 현실을 냉철하게 파악하고 계획적으로 움직여 어디서든 믿음직한 존재로 인정받아요. 다만 자신에게 너무 엄격하고 일에 몰두하다 여유를 잃기 쉬워요. 가끔은 스스로를 다독이고 쉬어가는 시간이 더 멀리 가게 하는 힘이 됩니다.",
+      love: "진중하고 책임감 있는 사랑을 해요. 겉으론 무뚝뚝해도 속은 누구보다 헌신적이에요.",
+      work: "장기 목표를 향한 꾸준함이 최고의 강점. 경영·관리·전문직에서 크게 성공합니다.",
+      lucky: "행운의 색 <b>딥브라운</b> · 행운의 숫자 <b>8, 10</b>",
+      stars: ["뷔·BTS (12.30)", "지수·블랙핑크 (1.3)", "제니·블랙핑크 (1.16)", "손예진 (1.11)"] }
+  ];
+
+  function getSign(month, day) {
+    for (const s of SIGNS) {
+      const [fm, fd] = s.from, [tm, td] = s.to;
+      if (fm <= tm) {
+        if ((month === fm && day >= fd) || (month === tm && day <= td) || (month > fm && month < tm)) return s;
+      } else {
+        // 연말~연초 걸치는 경우 (염소자리)
+        if ((month === fm && day >= fd) || (month === tm && day <= td) || month > fm || month < tm) return s;
+      }
+    }
+    return SIGNS[0];
+  }
+
+  const btn = document.getElementById('btn');
+  const result = document.getElementById('result');
+  const errorEl = document.getElementById('error');
+
+  btn.addEventListener('click', () => {
+    const val = document.getElementById('birth').value;
+    if (!val) {
+      errorEl.classList.add('show');
+      result.classList.remove('show');
+      return;
+    }
+    errorEl.classList.remove('show');
+    const [y, m, d] = val.split('-').map(Number);
+    const s = getSign(m, d);
+    document.getElementById('icon').textContent = s.icon;
+    document.getElementById('name').textContent = s.name;
+    document.getElementById('range').textContent = s.range;
+    document.getElementById('element').textContent = s.element;
+    document.getElementById('desc').textContent = s.desc;
+    document.getElementById('love').textContent = s.love;
+    document.getElementById('work').textContent = s.work;
+    document.getElementById('lucky').innerHTML = s.lucky;
+    document.getElementById('traits').innerHTML = s.traits.map(t => `<span class="trait">#${t}</span>`).join('');
+    document.getElementById('stars').innerHTML = s.stars.map(n => `<span class="star">${n}</span>`).join('');
+    result.classList.add('show');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  document.getElementById('birth').addEventListener('keydown', e => {
+    if (e.key === 'Enter') btn.click();
+  });
+</script>
+</body>
+</html>
